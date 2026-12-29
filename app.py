@@ -45,11 +45,14 @@ def search_hydrants(match, radius_ft):
 with st.sidebar:
     st.header('Coverage at a glance')
     supported = [c for c in coverage if c['status'] == 'supported_partial']
-    st.metric('Counties with an integrated source', f'{len(supported)} / {len(coverage)}')
-    st.write(' · '.join('Cobb (Smyrna only)' if c['fips']=='13067' else c['county'].removesuffix(' County') for c in supported))
-    st.caption('Partial published inventories. A successful search cannot establish the nearest actual hydrant.')
+    st.metric('Counties with government map data', f'{len(supported)} / {len(coverage)}')
+    city_limits = {'13067': 'Smyrna', '13113': 'Peachtree City', '13119': 'Carnesville'}
+    st.write(' · '.join(c['county'].removesuffix(' County') +
+                        (f" ({city_limits[c['fips']]} only)" if c['fips'] in city_limits else '')
+                        for c in supported))
+    st.caption('Each county has partial coverage. Walton’s historical map is counted separately.')
     st.toggle('Include Walton’s June 2022 map', value=True, disabled=True)
-    st.caption('Every search includes this historical map. Its publisher is unverified, and hydrant locations or operating status may have changed. Walton is separate from the verified sources above.')
+    st.caption('Every search includes this historical map. Its publisher is unverified, and hydrant locations or operating status may have changed.')
     st.caption('Addresses go to Census and, for Barrow matches, county GIS. Search coordinates go to GIS providers. OpenStreetMap receives map-tile requests. Inputs stay in this session; downloads contain your address and coordinates.')
     if st.button('Clear this session'):
         reset_search()
@@ -113,6 +116,8 @@ with search_tab:
             st.warning('Fulton combines Roswell, North Fulton county-water and Atlanta water-system inventories. Separate municipal/private systems may be missing; countywide completeness is not certified.')
         elif match['county_fips']=='13067':
             st.warning('Cobb coverage currently includes Smyrna’s public inventory only. County-owned and other municipal systems are not comprehensively represented.')
+        elif match['county_fips'] in ('13113', '13223'):
+            st.caption(entry['scope'])
         elif match['county_fips']=='13117':
             st.caption('Forsyth searches published Existing/Active records; construction, removed and inactive records are excluded. Operation and countywide completeness are not certified.')
         elif match['county_fips']=='13119':
@@ -166,11 +171,14 @@ with search_tab:
                 except LookupError as exc:
                     st.error(str(exc))
         if result and not pending:
-            if not result['complete']:
-                if any(r.get('is_historical') for r in result['sources']):
-                    st.warning('The June 2022 Walton map is included. Its publisher is unverified and the points may be outdated. Review source status below; the nearest current hydrant is not established.')
-                if any(r.get('error') or r.get('is_snapshot') for r in result['sources']):
-                    st.warning('Some live sources could not be fully checked. This candidate may use a dated backup; review source status below.')
+            failures = [r['name'] for r in result['sources'] if r.get('error')]
+            backups = [r['name'] for r in result['sources'] if r.get('is_snapshot')]
+            if any(r.get('is_historical') for r in result['sources']):
+                st.warning('Partial coverage. Every search includes Walton’s June 2022 map. Its publisher is unverified and locations may be outdated.')
+            if failures:
+                st.warning('Unavailable sources may affect the nearest result. Could not check ' + ', '.join(failures) + '.')
+            if backups:
+                st.warning('Using a dated backup for ' + ', '.join(backups) + '. Review the source dates below.')
             nearest = result['nearest']
             if nearest:
                 st.metric('Approximate map straight-line distance', f"{nearest['distance_ft']:,.0f} ft")
@@ -180,8 +188,10 @@ with search_tab:
                 source = next(s for s in sources if s['id']==nearest['source_id'])
                 if source.get('result_caution'): st.warning(source['result_caution'])
                 st.caption('Mapped equipment is not proof of active, accessible fire protection. Confirm operational status with the utility.')
+            elif failures and all(r.get('error') or r.get('is_historical') for r in result['sources']):
+                st.error('No live or backup inventory could be checked. No distance is available. Please retry later.')
             else:
-                st.warning(f'No mapped result within {radius} miles. This is not proof that no hydrant exists.')
+                st.warning(f'No mapped result within {radius} miles from the sources checked. This is not proof that no hydrant exists.')
         m = folium.Map(location=[match['lat'],match['lon']],zoom_start=16,tiles='OpenStreetMap')
         folium.Marker([match['lat'],match['lon']],tooltip='Current measurement starting point',icon=folium.Icon(color='blue',icon='home')).add_to(m)
         if result and result['nearest']:
@@ -212,7 +222,7 @@ with search_tab:
                 st.rerun()
 
         if result and not pending:
-            with st.expander('Source timestamps and query status', expanded=not result['complete']):
+            with st.expander('Source timestamps and query status', expanded=bool(failures or backups)):
                 for report in result['sources']:
                     st.markdown(f"**[{report['name']}]({report['url']})**")
                     if report['error']: st.warning(report['error'])
@@ -231,7 +241,7 @@ with search_tab:
 
 with coverage_tab:
     st.subheader('All 159 Georgia counties')
-    st.write('Supported — partial: some verified layers are integrated. Supported — historical: a dated map with an unverified publisher, included in every search. Researched — unverified: a candidate was not accepted. Not researched: no source integrated yet. None of these labels establishes absence of hydrants.')
+    st.write('Supported — partial: some verified layers are integrated. Supported — historical: a dated map with an unverified publisher, included in every search. Researched — unverified: no suitable source has been confirmed yet. Not researched: no review recorded here. None of these labels establishes absence of hydrants.')
     needle=st.text_input('Filter counties')
     st.dataframe([c for c in coverage if needle.lower() in c['county'].lower()],hide_index=True,width='stretch')
     st.download_button('Download coverage register',json.dumps(coverage,indent=2),'georgia-159-county-coverage.json','application/json')

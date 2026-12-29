@@ -176,9 +176,10 @@ def query_source(source, lon, lat, radius_ft, fetch=get_json):
         count = fetch(url + '/query', {**spatial, 'returnCountOnly': 'true'})
         if count.get('count') == 0:
             ids = []
-    if not isinstance(ids, list) or any(not isinstance(i, int) for i in ids) or found.get('exceededTransferLimit'):
+    if (not isinstance(ids, list) or any(type(i) is not int for i in ids)
+            or len(set(ids)) != len(ids) or found.get('exceededTransferLimit')):
         raise LookupError('Incomplete ID response; nearest result cannot be determined.')
-    ids = sorted(set(ids))
+    ids = sorted(ids)
     if len(ids) > MAX_RECORDS:
         depth = source.get('_adaptive_depth', 0)
         if source.get('adaptive_radius') and depth < 5:
@@ -202,11 +203,17 @@ def query_source(source, lon, lat, radius_ft, fetch=get_json):
         batch = ids[start:start+batch_size]
         response = fetch(url + '/query', {'objectIds': ','.join(map(str, batch)), 'outFields': ','.join(dict.fromkeys(fields)),
                                          'returnGeometry': 'true', 'outSR': 4326})
-        sr = response.get('spatialReference', {})
+        sr = response.get('spatialReference') or {}
         if sr.get('latestWkid', sr.get('wkid')) != 4326:
             raise LookupError('Service did not return WGS84 geometry; distance was not calculated.')
-        features = response.get('features', [])
-        returned = {f.get('attributes', {}).get(oid) for f in features}
+        features = response.get('features')
+        if not isinstance(features, list) or any(
+            not isinstance(f, dict) or not isinstance(f.get('attributes'), dict)
+            or type(f['attributes'].get(oid)) is not int or not isinstance(f.get('geometry'), dict)
+            for f in features
+        ):
+            raise LookupError('Missing or invalid feature data. The nearest result cannot be verified.')
+        returned = {f['attributes'][oid] for f in features}
         if response.get('exceededTransferLimit') or returned != set(batch) or len(features) != len(batch):
             raise LookupError('Incomplete feature batch or changing dataset. Retry; no nearest claim is available.')
         for feature in features:

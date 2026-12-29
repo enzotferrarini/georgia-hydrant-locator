@@ -1,6 +1,6 @@
 # Georgia Fire Hydrant Locator
 
-A public Python + Streamlit app that locates a Georgia street address and calculates the nearest mapped hydrant in **eighteen verified public government ArcGIS layers across fourteen partially supported counties**, within a selectable 1, 2, 5 or 10 mile radius. An additional **Walton June 2022 historical map is always included in the app and has an unverified publisher**. Includes an interactive map, source health, UTC timestamps, downloadable results, and an explicit register of all 159 counties.
+A public Python + Streamlit app that locates a Georgia street address and calculates the nearest mapped hydrant in **20 public government ArcGIS layers across 16 partially supported counties**, within a selectable 1, 2, 5 or 10 mile radius. An additional **Walton June 2022 historical map is always included in the app and has an unverified publisher**. Includes an interactive map, source health, UTC timestamps, downloadable results, and an explicit register of all 159 counties.
 
 ## Start
 
@@ -35,7 +35,20 @@ Open the local URL printed in the terminal (normally http://localhost:8501). No 
 
 ## Verified coverage
 
-Source counts were observed on 2026-10-15â€“20 using anonymous metadata, complete record-ID queries and sample geometry/spatial queries. See per-source validation timestamps:
+### December 29, 2026 additions
+
+| County | Public source | Eligible records observed | Scope |
+|---|---|---:|---|
+| Paulding | [County Fire & Rescue map](https://paulding.gov/293/Links-Documents-Forms) · [Layer 17](https://services8.arcgis.com/7YXQzPPGs9Uc4qKl/ArcGIS/rest/services/PauldingHydrantsMap_WFL1/FeatureServer/17) | 8,267 | The layer contains 85,226 mixed address records. The request and the returned feature checks both require `AddressType IN ('Fire Hydrant')`. |
+| Fayette | [County GIS](https://gis.fayettecountyga.gov/arcgis/rest/services/Pictometry/PeachtreeCityHydrantsRO/FeatureServer/0) | 2,565 | Peachtree City only. The layer provides no documented operating-status flag. |
+
+These are record counts at review time. They do not establish unique or operational hydrant totals. Public WGS84 point queries, an enclosing spatial query and retrieval by ID returned the same coordinates for Paulding record 3627 and Fayette record 2307. A separate control location around Paulding record 1 returned no eligible hydrants after filtering. The offline tests replay the two known points. Run `python verify_live.py --source paulding` or `python verify_live.py --source fayette_peachtree_city` to repeat live checks.
+
+[Newton County GIS](https://www.newtoncountyga.gov/259/Geographic-Information-Systems-GIS) and [Covington GIS](https://cityofcovington.org/index.php?section=gis_mapping_site) provide mapping resources. No suitable public inventory was confirmed. [Rockdale](https://www.rockdalecountyga.gov/gis/) needs confirmation of a contractor layer's publication and public, private and dry classifications. The [City of Madison flushing map](https://www.arcgis.com/home/item.html?id=db925042aa2d4f258bb2c96414045bde) in Morgan County dates to 2023. These three counties remain outside the search inventory.
+
+### October 15–20, 2026 source checks
+
+The following counts reflect the October checks.
 
 | Source | County register | Published records observed | Scope |
 |---|---|---:|---|
@@ -44,18 +57,18 @@ Source counts were observed on 2026-10-15â€“20 using anonymous metadata, co
 | [Glynn County Fire Hydrants](https://gis-web.glynncounty-ga.gov/gis-server/rest/services/Fire_Hydrants/FeatureServer/0) | Glynn | 5,126 | Published county layer; completeness not certified |
 | [City of Roswell Fire Hydrants](https://gisweb.ci.roswell.ga.us/arcgis/rest/services/PublicViewer/FirePublic/MapServer/1) | Fulton | 5,175 | Roswell municipal inventory; complements the North Fulton and Atlanta sources below |
 | [Gwinnett County Water Hydrant](https://dwrarcgis.gwinnettcounty.com/server/rest/services/Hosted/Water_Hydrant/FeatureServer/0) | Gwinnett | 46,889 | DWR utility mapping; completeness not certified |
-| [Athensâ€“Clarke Public Utilities Hydrants](https://enigma.accgov.com/server/rest/services/Public_Utilities/MapServer/2) | Clarke | 6,251 | Government utility layer; approximate positions |
+| [Athens–Clarke Public Utilities Hydrants](https://enigma.accgov.com/server/rest/services/Public_Utilities/MapServer/2) | Clarke | 6,251 | Government utility layer; approximate positions |
 | [MGRC Monroe County Fire Hydrants](https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/arcgis/rest/services/Fire_Hydrants/FeatureServer/12) | Monroe | 1,307 | Regional commission publication; approximate positions, unverified field currency |
-| [Jackson County â€” Hydrants](https://services8.arcgis.com/bcbi4lYRFOsss0F5/arcgis/rest/services/hydrants/FeatureServer/1) | Jackson | 8,062 | Partial public inventory; see source cautions |
-| [Oconee County â€” Public Water Hydrants](https://utility.arcgis.com/usrsvcs/servers/e59a525183fe4767887ea33941b7e1f7/rest/services/Services_Public/Water_Resources_Water_Data_Public/FeatureServer/1) | Oconee | 2,882 | Partial public inventory; see source cautions |
-| [DeKalb County â€” Hydrants All](https://dcgis.dekalbcountyga.gov/mapping/rest/services/Hydrants/MapServer/2) | Dekalb | 27,261 | Partial public inventory; see source cautions |
+| [Jackson County — Hydrants](https://services8.arcgis.com/bcbi4lYRFOsss0F5/arcgis/rest/services/hydrants/FeatureServer/1) | Jackson | 8,062 | Partial public inventory; see source cautions |
+| [Oconee County — Public Water Hydrants](https://utility.arcgis.com/usrsvcs/servers/e59a525183fe4767887ea33941b7e1f7/rest/services/Services_Public/Water_Resources_Water_Data_Public/FeatureServer/1) | Oconee | 2,882 | Partial public inventory; see source cautions |
+| [DeKalb County — Hydrants All](https://dcgis.dekalbcountyga.gov/mapping/rest/services/Hydrants/MapServer/2) | Dekalb | 27,261 | Partial public inventory; see source cautions |
 
-| [Fulton County â€” North Fulton Water Hydrants](https://gismaps.fultoncountyga.gov/arcgispub/rest/services/WaterResources/WR_Public_Map_Viewer/MapServer/9) | Fulton | 14,211 published; 14,208 eligible | North Fulton county water-system inventory; complements Roswell and Atlanta. Not complete Fulton County coverage. |
-| [City of Atlanta â€” In-service Water Hydrants](https://egis.atlantaga.gov/ags/rest/services/OpMap/assets/MapServer/0) | Fulton | 24,687 published; 23,682 eligible | Atlanta water-system published hydrants labeled IN SERVICE, including portions outside city limits; partial inventory. |
-| [Forsyth County â€” Existing Water Hydrants](https://geo.forsythco.com/gis2/rest/services/Public/Water_Hydrants_Public/FeatureServer/0) | Forsyth | 13,711 published; 13,302 eligible | Official public water hydrants labeled Existing (Active); partial inventory, not certified countywide completeness. |
-| [City of Smyrna â€” Fire Hydrants](https://services2.arcgis.com/hE9igMm8RoNeQRbh/arcgis/rest/services/Water_Database/FeatureServer/1) | Cobb (Smyrna only) | 2,723 published; 2,723 eligible | Smyrna municipal water mapping only; partial Cobb coverage. Countywide and other municipal inventories are not integrated. |
+| [Fulton County — North Fulton Water Hydrants](https://gismaps.fultoncountyga.gov/arcgispub/rest/services/WaterResources/WR_Public_Map_Viewer/MapServer/9) | Fulton | 14,211 published; 14,208 eligible | North Fulton county water-system inventory; complements Roswell and Atlanta. Not complete Fulton County coverage. |
+| [City of Atlanta — In-service Water Hydrants](https://egis.atlantaga.gov/ags/rest/services/OpMap/assets/MapServer/0) | Fulton | 24,687 published; 23,682 eligible | Atlanta water-system published hydrants labeled IN SERVICE, including portions outside city limits; partial inventory. |
+| [Forsyth County — Existing Water Hydrants](https://geo.forsythco.com/gis2/rest/services/Public/Water_Hydrants_Public/FeatureServer/0) | Forsyth | 13,711 published; 13,302 eligible | Official public water hydrants labeled Existing (Active); partial inventory, not certified countywide completeness. |
+| [City of Smyrna — Fire Hydrants](https://services2.arcgis.com/hE9igMm8RoNeQRbh/arcgis/rest/services/Water_Database/FeatureServer/1) | Cobb (Smyrna only) | 2,723 published; 2,723 eligible | Smyrna municipal water mapping only; partial Cobb coverage. Countywide and other municipal inventories are not integrated. |
 
-Fourteen counties are `supported_partial`; Walton is `supported_historical` (always included in the app, publisher unverified); Madison and Oglethorpe are `researched_unverified`. The remaining **142 counties are `not_researched`**, not asserted to lack a public source. See `data/coverage.json`. Names and five-digit FIPS codes come from the [US Census TIGERweb county layer](https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1), queried with `STATE='13'`; the returned 159-row inventory is preserved in `data/counties.json`.
+Sixteen counties are `supported_partial`; Walton is `supported_historical` (always included in the app, publisher unverified); Madison, Morgan, Newton, Oglethorpe and Rockdale are `researched_unverified`. The remaining **137 counties are `not_researched`**, not asserted to lack a public source. See `data/coverage.json`. Names and five-digit FIPS codes come from the [US Census TIGERweb county layer](https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1), queried with `STATE='13'`; the returned 159-row inventory is preserved in `data/counties.json`.
 
 ## Hall, Franklin and historical Walton coverage — October 23, 2026
 
@@ -65,7 +78,7 @@ Fourteen counties are `supported_partial`; Walton is `supported_historical` (alw
 | [Hall: Flowery Branch hydrants](https://hallgis.hallcounty.org/arcgis/rest/services/UtilityTab/MapServer/1) | 155 | Published municipal water-system points; last non-null feature edit observed August 2024. |
 | [Hall: Lula hydrants](https://hallgis.hallcounty.org/arcgis/rest/services/UtilityTab/MapServer/3) | 158 | Published municipal water-system points; no feature edit field supplied. |
 | [Franklin: Carnesville water structures](https://services1.arcgis.com/Ug5xGQbHsD8zuZzM/arcgis/rest/services/CarnesvilleWebMapWater_WFL1/FeatureServer/3) | 88 hydrant records | Type='Hydrant' only; excludes hydrant valves, meters and other water equipment. GMRC mapping in 2026; dataset edited July 6, 2026. Other Franklin systems are not comprehensively covered. |
-| [Walton: June 2022 map](https://www.arcgis.com/home/item.html?id=7234164215134678b48a5dd117ef884f) | 3,776 records; 3,775 unique coordinate pairs | **Historical source with an unverified publisher**, not one of the eighteen verified government layers. Partial jurisdiction claimed by map, not certified countywide coverage. |
+| [Walton: June 2022 map](https://www.arcgis.com/home/item.html?id=7234164215134678b48a5dd117ef884f) | 3,776 records; 3,775 unique coordinate pairs | **Historical source with an unverified publisher**, not one of the 20 verified government layers. Partial jurisdiction claimed by map, not certified countywide coverage. |
 
 Hall's official GIS directory links the county viewer, whose configuration points to these county-hosted utility layers. Duplicate PublicSafety copies and group layers are not added as separate inventories. Carnesville's application credits Georgia Mountains Regional Commission's 2026 GPS mapping; its owner matches the GMRC GIS analyst and publishes in the regional-commission ArcGIS organization. See source ownership chains in `data/sources.json` and known-point zero-distance checks in `data/hall_franklin_walton_validation.json`.
 
@@ -79,17 +92,17 @@ Barrow ownership was established through the [county GIS page](https://www.barro
 
 All three additions passed anonymous full-ID queries, WGS84 feature retrieval and one-mile spatial queries centered on a published feature. Each returned the feature at zero distance. Evidence is in `data/source_validation.json`; per-layer metadata and verification timestamps are preserved alongside it.
 
-Athensâ€“Clarke uses the working `enigma.accgov.com` Public Utilities service, rather than the unresponsive older `athensclarkecounty.com` hostname or a separate hosted copy. The [official utility map page](https://accgov.com/7342/Water-Maps-GIS) says utility positions are approximate.
+Athens–Clarke uses the working `enigma.accgov.com` Public Utilities service, rather than the unresponsive older `athensclarkecounty.com` hostname or a separate hosted copy. The [official utility map page](https://accgov.com/7342/Water-Maps-GIS) says utility positions are approximate.
 
 Monroe uses a [public hosted layer](https://www.arcgis.com/home/item.html?id=9a13c7491b124c988573206dc61af984) published in October 2025 by `nwilliams_MGRC` (Nicole Williams), a GIS analyst listed on the [official MGRC staff page](https://www.middlegeorgiarc.org/about-us/staff/). Publisher evidence is in `data/monroe_publisher_evidence.json`. The older EMS map references an unresponsive `mgrcmaps.org` service and is not used. Publication/edit dates do not establish field-survey currency. Sample geometry corresponds to coordinates rounded to 0.001 degrees, so distances may have substantial position uncertainty; a Monroe result displays an additional accuracy caution. The dataset extent includes points outside Monroe County, which are not silently clipped or represented as necessarily within the county.
 
 ## Calculation and completeness
 
 - Census `geographies/onelineaddress` uses `Public_AR_Current` and `Current_Current`. Both the matched state and county FIPS must identify Georgia. No city/ZIP centroid fallback is used. Returned benchmark/vintage and retrieval time are recorded.
-- Every selected source is searched, regardless of the origin county, so a county boundary cannot exclude a closer point in a selected neighboring source. The app always includes the Walton source.
+- Every selected source is searched, regardless of the origin county, so a county boundary cannot exclude a closer point in a selected neighboring source. The app always includes the Walton source. Source details expand automatically on errors or backup use. A historical map alone keeps the partial coverage warning visible without opening the full source list.
 - A conservative geographic envelope contains the entire radius for Georgia. The app asks for all IDs inside it, retrieves bounded batches of at most 200, and compares every returned ID set. It rejects transfer-limit flags, missing records, invalid geometry and unexpected coordinate systems. ArcGIS's null empty-ID response is accepted only after a separate count query confirms zero.
 - ArcGIS projects geometry to WGS84 (`outSR=4326`). `pyproj.Geod(ellps='WGS84')` computes the shortest ellipsoidal surface distance. Metres are converted using exactly **0.3048 metres per international foot**. The app does not treat Web Mercator coordinates as ground distances or use potentially stale latitude/longitude attribute columns.
-- Points outside the exact radius are discarded and all remaining candidates are ranked. Up to 250 nearest candidates are retained in JSON and shown using marker clusters; the retrieved matching count is displayed. The nearest calculation uses all retrieved candidates before this display cap. Duplicate records merge only when an identical point shares a source record ID or explicitly configured authoritative asset identity; nearby or coincident points alone are not merged. Complete means all **configured queries** succeeded, not that the underlying inventory is complete.
+- Points outside the exact radius are discarded and all remaining candidates are ranked. Up to 250 nearest candidates are retained in JSON and shown using marker clusters; the retrieved matching count is displayed. The nearest calculation uses all retrieved candidates before this display cap. Duplicate records merge only when an identical point shares a source record ID or explicitly configured authoritative asset identity; nearby or coincident points alone are not merged. The complete flag requires successful queries with no historical or backup layers. It never guarantees full geographic coverage.
 - A failed or incomplete source, dated outage backup, or selected historical source makes the overall result `partial`. A successful source may still provide a candidate, explicitly labeled as unverified across the complete selected source set. Empty and unavailable results are kept distinct.
 - Read requests have timeouts and bounded retries for temporary HTTP/network failures. GIS records can change during queries; missing IDs fail closed. New records inserted after the initial ID query are not detectable without a transactional snapshot. A dated, validated public Gwinnett snapshot is available as an outage fallback; other layers use live queries.
 
@@ -141,9 +154,9 @@ The app first queries the official live Gwinnett layer. On a live-query failure 
 
 The published layer supports anonymous Query access. Its portal item supplied no explicit license text on 2026-10-20. Retain county provenance and verify publisher terms for redistribution/commercial use. Public mapping is approximate and may omit private, new or otherwise unpublished equipment. A saved hydrant inventory removes that county-server dependency for the distance calculation, but address geocoding, map tiles and website hosting still need their own services. This does not make the entire app fully offline or guarantee continuous availability.
 
-## Cobb, Forsyth and expanded Fulton coverage â€” 2026-10-20
+## Cobb, Forsyth and expanded Fulton coverage — 2026-10-20
 
-See [investigation, source decisions and limitations](COUNTY_EXPANSION.md). Four new sources bring the app to 14 sources in 12 partially supported counties. Fulton now combines Roswell, county-water mapping in North Fulton and Atlanta water-system mapping. Cobb currently has Smyrna municipal coverage only; it is not a countywide inventory. No county has been certified complete.
+See [investigation, source decisions and limitations](COUNTY_EXPANSION.md). This October expansion added four sources. Fulton now combines Roswell, county-water mapping in North Fulton and Atlanta water-system mapping. Cobb currently has Smyrna municipal coverage only; it is not a countywide inventory. No county has been certified complete.
 
 The new source status filters are applied to ID queries and rechecked on returned records. Missing status fields or a service ignoring the filter fail closed. Forsyth searches only Existing/Active records; Atlanta only In Service records; North Fulton excludes explicit Abandoned, Does Not Exist and Model statuses. Unknown records excluded by a source filter may still represent real equipment. Publisher labels do not certify operation or access.
 
@@ -153,6 +166,6 @@ After code changes to imported Python modules, use Community Cloud's Manage app 
 
 ## Oglethorpe and Madison research — 2026-10-23
 
-Both counties are now recorded as **researched — unverified**, with dated explanations in the coverage register and address-search UI. No official public hydrant point inventory was verified during this review, so neither county is counted as supported and no new source is queried. The app remains at 14 sources in 12 partially supported counties. Nearby configured layers may return records across county boundaries; that does not establish local hydrant coverage. See [research evidence and next steps](OGLETHORPE_MADISON_RESEARCH.md).
+Both counties are now recorded as **researched — unverified**, with dated explanations in the coverage register and address-search UI. No official public hydrant point inventory was verified during this review, so neither county is counted as supported and no new source is queried. Nearby configured layers may return records across county boundaries; that does not establish local hydrant coverage. See [research evidence and next steps](OGLETHORPE_MADISON_RESEARCH.md).
 
 A current, public or explicitly authorized hydrant-point export/service from the county fire/water departments and relevant municipal utilities is needed before integration. A failed or empty search remains no evidence that hydrants are absent.

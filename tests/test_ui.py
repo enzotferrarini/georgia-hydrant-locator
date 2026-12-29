@@ -30,7 +30,7 @@ def test_initial_ui_blank():
     assert not app.exception
     assert app.text_input(key='address_input').value==''
     assert app.text_input(key='address_input').placeholder=='Enter a Georgia street address'
-    assert app.metric[0].value=='14 / 159'
+    assert app.metric[0].value=='16 / 159'
 
 @pytest.mark.parametrize('fips, county', [('13195', 'Madison County'), ('13221', 'Oglethorpe County')])
 def test_unverified_county_search_explains_local_gap(monkeypatch, fips, county):
@@ -43,7 +43,7 @@ def test_unverified_county_search_explains_local_gap(monkeypatch, fips, county):
     click(app, 'Locate address')
     assert any('No local source is integrated' in w.value for w in app.warning)
     assert any('no official public hydrant point inventory verified' in c.value.lower() and 'Last reviewed:' in c.value for c in app.caption)
-    assert app.metric[0].value == '14 / 159'
+    assert app.metric[0].value == '16 / 159'
 
 
 def test_blank_submit_rejected_without_network(monkeypatch):
@@ -254,3 +254,14 @@ def test_new_county_scope_messages(setup,monkeypatch,fips,county,phrase):
     app.session_state['last_request_address']=-100
     click(app,'Locate address')
     assert any(phrase in w.value for w in list(app.warning)+list(app.caption))
+
+
+def test_unavailable_is_distinct_from_no_results(setup, monkeypatch):
+    app, result = setup
+    result.update(nearest=None, candidates=[], complete=False, sources=[
+        {'name':'Example municipal layer', 'url':'https://example.invalid', 'error':'Timeout'}])
+    monkeypatch.setattr(locator, 'locate', lambda *args: result)
+    click(app, 'Search near this address')
+    assert any('No distance is available' in e.value for e in app.error)
+    assert any('Example municipal layer' in w.value for w in app.warning)
+    assert not any('dated backup' in w.value or 'No mapped result' in w.value for w in app.warning)

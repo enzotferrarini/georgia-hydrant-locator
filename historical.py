@@ -1,4 +1,4 @@
-"""Optional dated public-map points, distinct from verified government layers."""
+"""Historical Walton map points, distinct from verified government layers."""
 from functools import lru_cache
 import hashlib
 import json
@@ -37,7 +37,7 @@ def query_historical(source, lon, lat, radius_ft, folder=None):
                 or meta['source_data_updated_at']!=source['source_data_updated_at']):
             raise ValueError('Historical map provenance mismatch')
     except (OSError,ValueError,TypeError,KeyError) as exc:
-        raise LookupError('The optional historical map copy is missing or invalid.') from exc
+        raise LookupError('The historical Walton map copy is missing or invalid.') from exc
     candidates = []
     for oid,x,y in rows:
         distance = distance_feet(lon,lat,x,y)
