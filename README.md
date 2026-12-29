@@ -35,6 +35,10 @@ Open the local URL printed in the terminal (normally http://localhost:8501). No 
 
 ## Verified coverage
 
+### December 29, 2026 availability check
+
+The 16-county figure counts configured government maps. Oconee’s ArcGIS listing and service both reported a missing or inaccessible item on December 29. The app retries this layer and reports failures. **Check Oconee status** in the sidebar tests the public layer without a property address. It requires a nonempty inventory, a published point and a spatial query that recovers a point at zero distance. The timestamp is Eastern time. The check runs on demand and does not send notifications. Gwinnett used its December 28 backup during two checks. Neither the configuration count nor a previous successful query guarantees current service availability.
+
 ### December 29, 2026 additions
 
 | County | Public source | Eligible records observed | Scope |
@@ -162,7 +166,7 @@ The new source status filters are applied to ID queries and rechecked on returne
 
 Dense new-source inventories may exceed 10,000 live records within the selected maximum radius. For those sources the query can halve its radius, at most five times. It reports success only if the smaller exact circle contains a candidate: every omitted outer point is necessarily farther away, so the nearest result remains valid. An empty inner circle never establishes absence in the outer area and fails closed. Reports disclose the smaller searched radius, and map counts describe retrieved records rather than all records within the maximum radius. Existing source behavior and the Gwinnett backup remain intact.
 
-After code changes to imported Python modules, use Community Cloud's Manage app > Reboot app to load the new module versions; a browser refresh alone may retain old imports when file watching is disabled. A reboot briefly disconnects active viewers.
+File watching uses polling so Streamlit can pick up deployed Python changes. Verify the live layout and source register together after a release. A Community Cloud reboot may be needed for startup settings and briefly disconnects active viewers.
 
 ## Oglethorpe and Madison research — 2026-10-23
 

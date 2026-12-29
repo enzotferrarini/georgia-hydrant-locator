@@ -860,7 +860,7 @@
     "fips": "13219",
     "status": "supported_partial",
     "source_ids": "oconee",
-    "scope": "Oconee County \u2014 Public Water Hydrants; partial published inventory, completeness not certified",
+    "scope": "Oconee public hydrant map. Access failed on 2026-12-29. Each search retries the layer. Check source status before using results.",
     "last_verified": "2026-10-16T14:56:55.562739+00:00"
   },
   {
