@@ -375,6 +375,49 @@
     "result_caution": "Carnesville mapping only, not all Franklin County. Hydrant classification does not establish active equipment or access."
   },
   {
+    "id": "paulding",
+    "name": "Paulding County \u2014 Fire Hydrants",
+    "url": "https://services8.arcgis.com/7YXQzPPGs9Uc4qKl/ArcGIS/rest/services/PauldingHydrantsMap_WFL1/FeatureServer/17",
+    "county_fips": [
+      "13223"
+    ],
+    "scope": "Paulding County fire map. Only records classified as Fire Hydrant are included. Coverage and operating status are unconfirmed.",
+    "evidence_url": "https://paulding.gov/293/Links-Documents-Forms",
+    "date_field": null,
+    "verified_at": "2026-12-29T15:29:48+00:00",
+    "verified_record_count": 8267,
+    "notes": "The county map uses a mixed address layer. Only 8,267 of 85,226 rows were classified as Fire Hydrant on review. The app checks this classification on each returned point.",
+    "ownership_chain": [
+      "https://paulding.gov/293/Links-Documents-Forms",
+      "https://paulding.maps.arcgis.com/apps/mapviewer/index.html?webmap=db7eb12bfe5743dba5fea1f38ffcd63f",
+      "https://www.arcgis.com/sharing/rest/content/items/db7eb12bfe5743dba5fea1f38ffcd63f/data?f=json",
+      "https://services8.arcgis.com/7YXQzPPGs9Uc4qKl/ArcGIS/rest/services/PauldingHydrantsMap_WFL1/FeatureServer/17"
+    ],
+    "status_filter": {
+      "field": "AddressType",
+      "include": [
+        "Fire Hydrant"
+      ]
+    },
+    "status_filter_label": "Only addresses classified as Fire Hydrant are included.",
+    "result_caution": "Paulding maps this record as a hydrant address. Confirm physical placement and operation with the water provider."
+  },
+  {
+    "id": "fayette_peachtree_city",
+    "name": "Fayette County \u2014 Peachtree City Hydrants",
+    "url": "https://gis.fayettecountyga.gov/arcgis/rest/services/Pictometry/PeachtreeCityHydrantsRO/FeatureServer/0",
+    "county_fips": [
+      "13113"
+    ],
+    "scope": "Peachtree City only. Other Fayette County water systems are outside this inventory.",
+    "evidence_url": "https://gis.fayettecountyga.gov/arcgis/rest/services/Pictometry/PeachtreeCityHydrantsRO/FeatureServer/0",
+    "date_field": null,
+    "verified_at": "2026-12-29T15:29:48+00:00",
+    "verified_record_count": 2565,
+    "notes": "The county publishes this municipal point layer. It has no documented operating-status field. The CODE field is not interpreted as proof of service.",
+    "result_caution": "This layer covers Peachtree City only. Verify access and operating status with the serving utility."
+  },
+  {
     "id": "walton_historical",
     "name": "Walton \u2014 June 2022 map (publisher unverified)",
     "url": "https://www.arcgis.com/home/item.html?id=7234164215134678b48a5dd117ef884f",

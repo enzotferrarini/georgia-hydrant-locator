@@ -13,5 +13,5 @@
   "complete_embedded_collection": true,
   "scope": "Complete retrieved embedded feature collection only; not a complete county inventory. County/municipal ownership claims in map description are unverified.",
   "coordinate_method": "Embedded EPSG:3857 point geometry converted to WGS84; no address attributes or personal data retained.",
-  "refresh_policy": "Historical opt-in source; never re-date as current on download. Replace only after renewed publisher/currentness review."
+  "refresh_policy": "The app always includes this historical source. Keep the original map date on download. Replace only after renewed publisher/currentness review."
 }

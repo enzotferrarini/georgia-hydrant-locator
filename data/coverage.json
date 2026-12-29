@@ -228,7 +228,7 @@
     "fips": "13059",
     "status": "supported_partial",
     "source_ids": "clarke",
-    "scope": "Athens\u00e2\u20ac\u201cClarke County published utility mapping; partial inventory, completeness not certified",
+    "scope": "Athens\u2013Clarke County published utility mapping; partial inventory, completeness not certified",
     "last_verified": "2026-10-15T18:51:05.088534+00:00"
   },
   {
@@ -340,7 +340,7 @@
     "fips": "13089",
     "status": "supported_partial",
     "source_ids": "dekalb",
-    "scope": "DeKalb County \u00e2\u20ac\u201d Hydrants All; partial published inventory, completeness not certified",
+    "scope": "DeKalb County \u2014 Hydrants All; partial published inventory, completeness not certified",
     "last_verified": "2026-10-16T14:56:13.823088+00:00"
   },
   {
@@ -442,10 +442,10 @@
   {
     "county": "Fayette County",
     "fips": "13113",
-    "status": "not_researched",
-    "source_ids": "",
-    "scope": "No integrated source; not evidence of missing hydrants.",
-    "last_verified": null
+    "status": "supported_partial",
+    "source_ids": "fayette_peachtree_city",
+    "scope": "Peachtree City only. Other Fayette County water systems are outside this inventory.",
+    "last_verified": "2026-12-29T15:29:48+00:00"
   },
   {
     "county": "Floyd County",
@@ -620,7 +620,7 @@
     "fips": "13157",
     "status": "supported_partial",
     "source_ids": "jackson",
-    "scope": "Jackson County \u00e2\u20ac\u201d Hydrants; partial published inventory, completeness not certified",
+    "scope": "Jackson County \u2014 Hydrants; partial published inventory, completeness not certified",
     "last_verified": "2026-10-16T14:56:37.651759+00:00"
   },
   {
@@ -826,10 +826,10 @@
   {
     "county": "Morgan County",
     "fips": "13211",
-    "status": "not_researched",
+    "status": "researched_unverified",
     "source_ids": "",
-    "scope": "No integrated source; not evidence of missing hydrants.",
-    "last_verified": null
+    "scope": "The City of Madison published a 2023 flushing map for its utility in Morgan County. Its 629 historical locations have not been confirmed as a current inventory. Madison County is a separate jurisdiction.",
+    "last_verified": "2026-12-29T15:29:48+00:00"
   },
   {
     "county": "Murray County",
@@ -850,17 +850,17 @@
   {
     "county": "Newton County",
     "fips": "13217",
-    "status": "not_researched",
+    "status": "researched_unverified",
     "source_ids": "",
-    "scope": "No integrated source; not evidence of missing hydrants.",
-    "last_verified": null
+    "scope": "Newton County and Covington publish GIS resources. No verified public hydrant point layer was found for the county or water authority.",
+    "last_verified": "2026-12-29T15:29:48+00:00"
   },
   {
     "county": "Oconee County",
     "fips": "13219",
     "status": "supported_partial",
     "source_ids": "oconee",
-    "scope": "Oconee County \u00e2\u20ac\u201d Public Water Hydrants; partial published inventory, completeness not certified",
+    "scope": "Oconee County \u2014 Public Water Hydrants; partial published inventory, completeness not certified",
     "last_verified": "2026-10-16T14:56:55.562739+00:00"
   },
   {
@@ -874,10 +874,10 @@
   {
     "county": "Paulding County",
     "fips": "13223",
-    "status": "not_researched",
-    "source_ids": "",
-    "scope": "No integrated source; not evidence of missing hydrants.",
-    "last_verified": null
+    "status": "supported_partial",
+    "source_ids": "paulding",
+    "scope": "Paulding County fire map. Only records classified as Fire Hydrant are included. Coverage and operating status are unconfirmed.",
+    "last_verified": "2026-12-29T15:29:48+00:00"
   },
   {
     "county": "Peach County",
@@ -970,10 +970,10 @@
   {
     "county": "Rockdale County",
     "fips": "13247",
-    "status": "not_researched",
+    "status": "researched_unverified",
     "source_ids": "",
-    "scope": "No integrated source; not evidence of missing hydrants.",
-    "last_verified": null
+    "scope": "A contractor map mixes public, private and dry hydrants. County confirmation of publication and asset classifications is still needed.",
+    "last_verified": "2026-12-29T15:29:48+00:00"
   },
   {
     "county": "Schley County",
