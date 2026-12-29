@@ -2,6 +2,9 @@ import html
 import json
 import math
 import time
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from verify_live import check as check_source
 import folium
 from folium.plugins import MarkerCluster
 import streamlit as st
@@ -45,17 +48,41 @@ def search_hydrants(match, radius_ft):
 with st.sidebar:
     st.header('Coverage at a glance')
     supported = [c for c in coverage if c['status'] == 'supported_partial']
-    st.metric('Counties with government map data', f'{len(supported)} / {len(coverage)}')
+    st.metric('Counties with configured government maps', f'{len(supported)} / {len(coverage)}')
     city_limits = {'13067': 'Smyrna', '13113': 'Peachtree City', '13119': 'Carnesville'}
     st.write(' · '.join(c['county'].removesuffix(' County') +
                         (f" ({city_limits[c['fips']]} only)" if c['fips'] in city_limits else '')
                         for c in supported))
     st.caption('Each county has partial coverage. Walton’s historical map is counted separately.')
+    if st.button('Check Oconee status', help='Test the public hydrant map without using your address.'):
+        try:
+            throttle('oconee_status')
+        except LookupError as exc:
+            st.info(str(exc))
+        else:
+            with st.spinner('Checking Oconee’s public hydrant map…'):
+                try:
+                    source = next(s for s in sources if s['id'] == 'oconee')
+                    check_source(source)
+                    available = True
+                except (LookupError, KeyError, StopIteration, TypeError, ValueError, IndexError, AttributeError):
+                    available = False
+                stamp = datetime.now(ZoneInfo('America/New_York')).strftime('%b %d, %Y at %I:%M %p %Z')
+                st.session_state.oconee_check = (available, stamp)
+    if 'oconee_check' in st.session_state:
+        available, stamp = st.session_state.oconee_check
+        if available:
+            st.success(f'Oconee available. A mapped hydrant passed the lookup test. Checked {stamp}.')
+        else:
+            st.warning(f'Oconee unavailable or lookup failed. Checked {stamp}.')
+    else:
+        st.caption('Oconee’s map was inaccessible on Dec 29, 2026. Every search retries it.')
     st.toggle('Include Walton’s June 2022 map', value=True, disabled=True)
     st.caption('Every search includes this historical map. Its publisher is unverified, and hydrant locations or operating status may have changed.')
     st.caption('Addresses go to Census and, for Barrow matches, county GIS. Search coordinates go to GIS providers. OpenStreetMap receives map-tile requests. Inputs stay in this session; downloads contain your address and coordinates.')
     if st.button('Clear this session'):
         reset_search()
+        st.session_state.pop('oconee_check', None)
         st.session_state.address_input = ''
         st.rerun()
 
@@ -116,6 +143,8 @@ with search_tab:
             st.warning('Fulton combines Roswell, North Fulton county-water and Atlanta water-system inventories. Separate municipal/private systems may be missing; countywide completeness is not certified.')
         elif match['county_fips']=='13067':
             st.warning('Cobb coverage currently includes Smyrna’s public inventory only. County-owned and other municipal systems are not comprehensively represented.')
+        elif match['county_fips']=='13219':
+            st.warning('Oconee’s map was inaccessible on Dec 29, 2026. Check Oconee status in the sidebar or review this search’s source details. Nearby counties cannot confirm local coverage.')
         elif match['county_fips'] in ('13113', '13223'):
             st.caption(entry['scope'])
         elif match['county_fips']=='13117':

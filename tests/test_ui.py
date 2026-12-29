@@ -244,6 +244,7 @@ def test_new_failed_search_clears_old_result(setup,monkeypatch):
 
 
 @pytest.mark.parametrize('fips,county,phrase',[
+    ('13219','Oconee County','inaccessible'),
     ('13121','Fulton County','North Fulton'),
     ('13067','Cobb County','Smyrna'),
     ('13117','Forsyth County','Existing/Active')])
@@ -265,3 +266,24 @@ def test_unavailable_is_distinct_from_no_results(setup, monkeypatch):
     assert any('No distance is available' in e.value for e in app.error)
     assert any('Example municipal layer' in w.value for w in app.warning)
     assert not any('dated backup' in w.value or 'No mapped result' in w.value for w in app.warning)
+
+
+@pytest.mark.parametrize('available',[True, False])
+def test_oconee_check_uses_no_property_address(monkeypatch, available):
+    import verify_live
+    calls = []
+    def probe(source):
+        calls.append(source['id'])
+        if not available:
+            raise locator.LookupError('Service rejected')
+        return {'nearest_feet':0}
+    monkeypatch.setattr(verify_live, 'check', probe)
+    monkeypatch.setattr(locator, 'geocode', lambda _: pytest.fail('No address needed'))
+    app = AppTest.from_file(APP).run(timeout=30)
+    click(app, 'Check Oconee status')
+    assert calls == ['oconee']
+    assert any('Oconee available' in e.value for e in app.success) == available
+    assert any('Oconee unavailable' in e.value for e in app.warning) != available
+    assert app.toggle[0].value and app.toggle[0].disabled
+    click(app, 'Clear this session')
+    assert 'oconee_check' not in app.session_state
