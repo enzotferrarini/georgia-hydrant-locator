@@ -17,7 +17,7 @@ def setup(monkeypatch):
     result=json.loads((locator.DATA/'example_result.json').read_text())
     monkeypatch.setattr(locator,'geocode',lambda _:[copy.deepcopy(result['address'])])
     monkeypatch.setattr(locator,'barrow_address_options',lambda _:[])
-    monkeypatch.setattr(locator,'locate',lambda match,radius:{**copy.deepcopy(result),'address':copy.deepcopy(match),'radius_ft':radius})
+    monkeypatch.setattr(locator,'locate',lambda match,radius,sources:{**copy.deepcopy(result),'address':copy.deepcopy(match),'radius_ft':radius})
     app=AppTest.from_file(APP).run(timeout=30)
     app.text_input(key='address_input').set_value('100 SYNTHETIC TEST RD, TESTVILLE, GA, 00000')
     click(app,'Locate address')
@@ -106,12 +106,13 @@ def test_manual_map_correction_previews_and_recalculates(setup,monkeypatch):
     marker=next(iter(maps[-1]['feature_group_to_add']._children.values()))
     assert marker.location==[33.5001,-83.5]
     queried=[]
-    monkeypatch.setattr(locator,'locate',lambda match,radius:queried.append((match,radius)) or {**result,'address':match})
+    monkeypatch.setattr(locator,'locate',lambda match,radius,sources:queried.append((match,radius,sources)) or {**result,'address':match})
     click(app,'Use this point and recalculate')
     assert seen==[(-83.5,33.5001)]
     assert app.session_state['origin']['lat']==33.5001
     assert queried[0][0]['lat']==33.5001
     assert queried[0][1]==5280
+    assert any(s['id']=='walton_historical' for s in queried[0][2])
     assert app.session_state['result']['address']==app.session_state['origin']
     assert 'pending_point' not in app.session_state
     assert not app.checkbox[0].value
@@ -171,7 +172,7 @@ def test_point_move_can_change_which_hydrant_is_nearest(setup,monkeypatch):
     b=locator.GEOD.fwd(origin['lon'],origin['lat'],180,100*.3048)
     moved=locator.GEOD.fwd(origin['lon'],origin['lat'],180,110*.3048)
     queried=[]
-    def rank(match,radius):
+    def rank(match,radius,sources):
         queried.append(match.copy())
         points=[{**result['nearest'],'object_id':oid,'lon':x,'lat':y,
                  'distance_ft':locator.distance_feet(match['lon'],match['lat'],x,y)}

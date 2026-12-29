@@ -390,7 +390,7 @@
     "verified_record_count": 3776,
     "date_field": null,
     "evidence_url": "https://www.arcgis.com/home/item.html?id=7234164215134678b48a5dd117ef884f",
-    "scope": "Optional June 2022 map points, disabled by default. Publisher unverified; partial WCFR-jurisdiction coverage claimed by map, not certified countywide data.",
+    "scope": "The app always includes the June 2022 map. Its publisher is unverified. The map claims partial coverage of the Walton County Fire Rescue service area. Countywide coverage is unconfirmed.",
     "notes": "Public map account cleague1402 cannot be conclusively tied to the county. Last map modification June 2, 2022. Map claims WCWSA, MUN and SCWD records. Kept separate from verified government sources; saved coordinates permit searches during county GIS outages. No freshness or operation guarantee.",
     "result_caution": "HISTORICAL WALTON MAP \u2014 June 2022, publisher unverified. This point may be outdated, removed or inactive. Confirm location and operation with Walton Fire Rescue or the serving utility before relying on this distance."
   }
