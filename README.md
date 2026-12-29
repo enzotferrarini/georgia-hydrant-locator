@@ -2,6 +2,12 @@
 
 A public Python + Streamlit app that locates a Georgia street address and calculates the nearest mapped hydrant in **20 public government ArcGIS layers across 16 partially supported counties**, within a selectable 1, 2, 5 or 10 mile radius. An additional **Walton June 2022 historical map is always included in the app and has an unverified publisher**. Includes an interactive map, source health, UTC timestamps, downloadable results, and an explicit register of all 159 counties.
 
+## 159-county coverage map
+
+The app draws a labeled SVG from the same county register as the table. Update `data/coverage.json` and `data/sources.json` as described below when adding coverage. The next app load or rerun updates the colors, key totals and map download. Only the county paths and label positions in `data/georgia_county_shapes.json` are static. The paths are simplified from [Georgia county TopoJSON](https://github.com/kthotav/TopoJSON-Maps/blob/master/usa/usa-states/georgia/georgia-counties.json), joined by five-digit FIPS.
+
+Green covers partial inventories including backups. Blue marks historical sources. Counties without integrated sources are white. Orange indicates all configured sources for the county were unavailable at last check. New sessions start with the documented Oconee outage. A search refreshes availability for the session, and the sidebar check updates Oconee independently. The SVG contains no search coordinates or addresses. Filtering the table leaves the statewide map unchanged.
+
 ## Start
 
 Install Python 3.11 or newer (tested with Python 3.12 and 3.14). From this project folder:

@@ -5,6 +5,7 @@ import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from verify_live import check as check_source
+from coverage_map import coverage_svg
 import folium
 from folium.plugins import MarkerCluster
 import streamlit as st
@@ -40,9 +41,22 @@ def reset_search():
         st.session_state.pop(key, None)
 
 
+def map_outages():
+    # Last known Oconee outage until a live check in this session supersedes it.
+    if 'map_outages' not in st.session_state:
+        st.session_state.map_outages = {'oconee'}
+    return st.session_state.map_outages
+
+
 def search_hydrants(match, radius_ft):
     selected = [s for s in sources if not s.get('requires_opt_in') or s['id'] == 'walton_historical']
-    return locate(match, radius_ft, selected)
+    found = locate(match, radius_ft, selected)
+    # Keep just the source IDs for the map. A usable backup still provides coverage.
+    st.session_state.map_outages = {
+        report['source_id'] for report in found['sources']
+        if report.get('error') and report.get('source_id') and not report.get('is_snapshot')
+    }
+    return found
 
 
 with st.sidebar:
@@ -69,6 +83,10 @@ with st.sidebar:
                     available = False
                 stamp = datetime.now(ZoneInfo('America/New_York')).strftime('%b %d, %Y at %I:%M %p %Z')
                 st.session_state.oconee_check = (available, stamp)
+                if available:
+                    map_outages().discard('oconee')
+                else:
+                    map_outages().add('oconee')
     if 'oconee_check' in st.session_state:
         available, stamp = st.session_state.oconee_check
         if available:
@@ -83,6 +101,7 @@ with st.sidebar:
     if st.button('Clear this session'):
         reset_search()
         st.session_state.pop('oconee_check', None)
+        st.session_state.pop('map_outages', None)
         st.session_state.address_input = ''
         st.rerun()
 
@@ -269,8 +288,26 @@ with search_tab:
             st.download_button('Download this result (contains address)',json.dumps(result,indent=2),'hydrant-result.json','application/json')
 
 with coverage_tab:
-    st.subheader('All 159 Georgia counties')
-    st.write('Supported — partial: some verified layers are integrated. Supported — historical: a dated map with an unverified publisher, included in every search. Researched — unverified: no suitable source has been confirmed yet. Not researched: no review recorded here. None of these labels establishes absence of hydrants.')
+    st.subheader('Georgia hydrant data by county')
+    try:
+        map_svg = coverage_svg(coverage, map_outages())
+    except (OSError, ValueError, KeyError):
+        st.warning('The county map could not load. The full coverage register is available below.')
+    else:
+        with st.container(horizontal_alignment='center'):
+            st.image(map_svg, width=960)
+        st.caption('Green indicates partial coverage, including usable backups. White means the app has no '
+                   'integrated map for that county. Orange reflects reported outages or failed checks. '
+                   'The map does not establish whether hydrants exist or operate.')
+        st.caption('Walton uses a June 2022 map with an unverified publisher. City-only coverage applies in '
+                   + ', '.join(f"{c['county'].removesuffix(' County')} ({city_limits[c['fips']]})"
+                               for c in supported if c['fips'] in city_limits) + '.')
+        st.download_button('Download county map', map_svg, 'Georgia_Hydrant_Coverage.svg',
+                           mime='image/svg+xml', on_click='ignore')
+
+    st.subheader(f'All {len(coverage)} Georgia counties')
+    st.caption('The register lists configured sources. A county with a map can still have a temporary outage. '
+               'Researched counties without a verified source and counties awaiting review are both white.')
     needle=st.text_input('Filter counties')
     st.dataframe([c for c in coverage if needle.lower() in c['county'].lower()],hide_index=True,width='stretch')
     st.download_button('Download coverage register',json.dumps(coverage,indent=2),'georgia-159-county-coverage.json','application/json')
