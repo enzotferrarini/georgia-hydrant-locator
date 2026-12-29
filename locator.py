@@ -30,12 +30,90 @@ class LookupError(Exception):
 def now():
     return datetime.now(timezone.utc).isoformat()
 
-def get_json(url, params=None):
+class ServiceOffline(LookupError):
+    """Connectivity failure, not a bad feature or a query-specific limit."""
+
+
+# WGS84 bounding boxes from the same Georgia TopoJSON as the coverage map.
+# Expand each side by 0.10 degrees (~6 miles) for border service and simplification.
+COUNTY_BOXES = {
+    '13013': (-83.8693, 33.8946, -83.5373, 34.1273),  # Barrow
+    '13057': (-84.6591, 34.0734, -84.2576, 34.4126),  # Cherokee
+    '13059': (-83.5373, 33.8481, -83.2407, 34.0405),  # Clarke
+    '13067': (-84.7397, 33.7436, -84.3756, 34.0818),  # Cobb
+    '13089': (-84.3503, 33.6145, -84.0237, 33.9708),  # DeKalb
+    '13113': (-84.627, 33.2563, -84.3814, 33.5508),  # Fayette
+    '13117': (-84.2591, 34.0507, -83.9256, 34.335),  # Forsyth
+    '13119': (-83.3984, 34.224, -83.0518, 34.5366),  # Franklin
+    '13121': (-84.8508, 33.5025, -84.0979, 34.1863),  # Fulton
+    '13127': (-81.7825, 30.9908, -81.1825, 31.453),  # Glynn
+    '13135': (-84.2771, 33.7529, -83.7989, 34.1677),  # Gwinnett
+    '13139': (-84.063, 34.0981, -83.6154, 34.5143),  # Hall
+    '13157': (-83.8178, 33.9661, -83.3572, 34.2955),  # Jackson
+    '13207': (-84.1241, 32.8485, -83.7062, 33.2024),  # Monroe
+    '13219': (-83.647, 33.6981, -83.2761, 33.9661),  # Oconee
+    '13223': (-85.0503, 33.7747, -84.7232, 34.0827),  # Paulding
+}
+
+
+def nearby(source, area):
+    counties = source.get('county_fips')
+    if not counties or source.get('kind') == 'historical_map':
+        return True
+    if source['id'] == 'atlanta':
+        counties = [*counties, '13089']  # city also serves DeKalb
+    for code in counties:
+        if code not in COUNTY_BOXES:
+            return True  # New counties stay searchable without a bounds update.
+        west, south, east, north = COUNTY_BOXES[code]
+        if (area['xmax'] >= west - .10 and area['xmin'] <= east + .10
+                and area['ymax'] >= south - .10 and area['ymin'] <= north + .10):
+            return True
+    return False
+
+
+# Process-local public service status only. Never retain addresses or coordinates.
+_retry_at = {}
+_status_lock = threading.Lock()
+
+
+def clear_outage(source_id):
+    with _status_lock:
+        _retry_at.pop(source_id, None)
+
+
+def live_query(source, lon, lat, radius_ft):
+    if source.get('kind') == 'historical_map':
+        return query_source(source, lon, lat, radius_ft)
+    key = source['id']
+    with _status_lock:
+        remaining = _retry_at.get(key, 0) - time.monotonic()
+    if remaining > 0:
+        raise LookupError(f'Recent service outage. Next nearby search can retry in {math.ceil(remaining)} seconds.')
+
+    def fetch(url, params=None):
+        try:
+            if key == 'gwinnett':
+                return get_json(url, params, timeout=3, attempts=1)
+            return get_json(url, params)
+        except LookupError as exc:
+            # Only service failures and failed metadata checks affect other searches.
+            if isinstance(exc, ServiceOffline) or params is None:
+                with _status_lock:
+                    _retry_at[key] = time.monotonic() + 120
+            raise
+
+    result = query_source(source, lon, lat, radius_ft, fetch=fetch)
+    clear_outage(key)
+    return result
+
+
+def get_json(url, params=None, *, timeout=15, attempts=2):
     query = urllib.parse.urlencode({'f': 'json', **(params or {})})
     request = urllib.request.Request(url + '?' + query)
-    for attempt in range(2):
+    for attempt in range(attempts):
         try:
-            with HTTP_SLOTS, urllib.request.urlopen(request, timeout=15) as response:
+            with HTTP_SLOTS, urllib.request.urlopen(request, timeout=timeout) as response:
                 body = response.read(8_000_001)
                 if len(body) > 8_000_000:
                     raise LookupError('Service response exceeded the safety limit. Reduce the radius.')
@@ -46,15 +124,15 @@ def get_json(url, params=None):
                 raise LookupError('The government service rejected the request. It may be unavailable or require access permission.')
             return data
         except urllib.error.HTTPError as exc:
-            if exc.code in (429, 500, 502, 503, 504) and attempt < 1:
+            if exc.code in (429, 500, 502, 503, 504) and attempt + 1 < attempts:
                 time.sleep(attempt + 1)
                 continue
             raise LookupError(f'Service unavailable (HTTP {exc.code}). Try again later.') from exc
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            if attempt < 1:
+            if attempt + 1 < attempts:
                 time.sleep(attempt + 1)
                 continue
-            raise LookupError('Could not reach the government service. Check connectivity and retry.') from exc
+            raise ServiceOffline('Could not reach the government service. Check connectivity and retry.') from exc
         except (ValueError, UnicodeError) as exc:
             raise LookupError('The government service returned invalid JSON.') from exc
 
@@ -239,8 +317,12 @@ def query_source(source, lon, lat, radius_ft, fetch=get_json):
             'inventory_filter_label': source.get('status_filter_label'), 'error': None}
 
 def _locate(match, radius_ft=26400, sources=None, query=query_source):
-    search_envelope(match['lon'], match['lat'], radius_ft)
+    area = search_envelope(match['lon'], match['lat'], radius_ft)
     sources = sources if sources is not None else [s for s in load_sources() if not s.get('requires_opt_in')]
+    sources = [s for s in sources if nearby(s, area)]
+    if query is query_source:
+        query = live_query
+
     def safe(source):
         try:
             return query(source, match['lon'], match['lat'], radius_ft)
@@ -255,7 +337,7 @@ def _locate(match, radius_ft=26400, sources=None, query=query_source):
                     exc = LookupError(str(exc) + ' Backup: ' + str(fallback_error))
             return {'source_id': source['id'], 'name': source['name'], 'url': source['url'],
                     'retrieved_at': now(), 'error': str(exc), 'candidates': []}
-    # Search every integrated layer: county boundaries must not truncate the search.
+    # Each nearby layer still searches the full circle, including across county lines.
     with ThreadPoolExecutor(max_workers=4) as pool:
         reports = list(pool.map(safe, sources))
     candidates = sorted([c for r in reports for c in r['candidates']], key=lambda x: x['distance_ft'])

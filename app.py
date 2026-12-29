@@ -11,7 +11,7 @@ from folium.plugins import MarkerCluster
 import streamlit as st
 from streamlit_folium import st_folium
 from locator import (DISCLAIMER, LookupError, geocode, load_coverage, load_sources, locate,
-                     barrow_address_options, corrected_origin)
+                     barrow_address_options, corrected_origin, clear_outage)
 
 st.set_page_config(page_title='Georgia Hydrant Locator', page_icon='📍', layout='wide')
 st.title('Georgia Fire Hydrant Locator')
@@ -51,11 +51,15 @@ def map_outages():
 def search_hydrants(match, radius_ft):
     selected = [s for s in sources if not s.get('requires_opt_in') or s['id'] == 'walton_historical']
     found = locate(match, radius_ft, selected)
-    # Keep just the source IDs for the map. A usable backup still provides coverage.
-    st.session_state.map_outages = {
-        report['source_id'] for report in found['sources']
-        if report.get('error') and report.get('source_id') and not report.get('is_snapshot')
-    }
+    # Preserve the last known status of sources outside this search.
+    outages = map_outages()
+    for report in found['sources']:
+        key = report.get('source_id')
+        if key:
+            if report.get('error') and not report.get('is_snapshot'):
+                outages.add(key)
+            else:
+                outages.discard(key)
     return found
 
 
@@ -78,6 +82,7 @@ with st.sidebar:
                 try:
                     source = next(s for s in sources if s['id'] == 'oconee')
                     check_source(source)
+                    clear_outage("oconee")
                     available = True
                 except (LookupError, KeyError, StopIteration, TypeError, ValueError, IndexError, AttributeError):
                     available = False
@@ -94,7 +99,7 @@ with st.sidebar:
         else:
             st.warning(f'Oconee unavailable or lookup failed. Checked {stamp}.')
     else:
-        st.caption('Oconee’s map was inaccessible on Dec 29, 2026. Every search retries it.')
+        st.caption('Oconee’s map was inaccessible on Dec 29, 2026. Nearby searches retry after a two-minute outage pause.')
     st.toggle('Include Walton’s June 2022 map', value=True, disabled=True)
     st.caption('Every search includes this historical map. Its publisher is unverified, and hydrant locations or operating status may have changed.')
     st.caption('Addresses go to Census and, for Barrow matches, county GIS. Search coordinates go to GIS providers. OpenStreetMap receives map-tile requests. Inputs stay in this session; downloads contain your address and coordinates.')
@@ -219,6 +224,7 @@ with search_tab:
                 except LookupError as exc:
                     st.error(str(exc))
         if result and not pending:
+            st.caption(f"Checked {len(result['sources'])} nearby or saved sources. See source details for outages and backups.")
             failures = [r['name'] for r in result['sources'] if r.get('error')]
             backups = [r['name'] for r in result['sources'] if r.get('is_snapshot')]
             if any(r.get('is_historical') for r in result['sources']):
@@ -317,5 +323,5 @@ with about_tab:
         label = 'Publisher review — unverified' if source.get('publisher_verified') is False else 'Government evidence'
         st.markdown(f"[{label}]({source['evidence_url']}) · {'Reviewed' if source.get('publisher_verified') is False else 'Verified'} {source['verified_at']}")
         st.caption(source['notes'])
-    st.write('Distances use WGS84 ellipsoidal geometry, converted at 0.3048 metres per foot. Every selected source is searched across county boundaries. All candidate IDs and feature batches must agree. Every search includes the historical Walton map. Its publisher is unverified. No municipal completeness, field survey accuracy, operational status or underwriting approval is implied.')
+    st.write('Distances use WGS84 ellipsoidal geometry, converted at 0.3048 metres per foot. Searches include nearby government maps across county lines with a buffer of about six miles. Utility records farther outside their listed counties may be missed. Failed services may pause for two minutes before the next nearby search retries. All candidate IDs and feature batches must agree. Every search includes the historical Walton map. Its publisher is unverified. No municipal completeness, field survey accuracy, operational status or underwriting approval is implied.')
     st.write('Inputs are session-only, with no disk storage or cross-user address cache. Providers and the hosting platform may retain request/security logs. Download only if you want a local copy of the address and coordinates. Public repositories contain synthetic test fixtures, never submitted searches.')
