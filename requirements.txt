@@ -1,4 +1,4 @@
-# Community Cloud rebuild for county coverage and file watching (2026-12-29).
+# Community Cloud rebuild for nearby search and service retry modules (2026-12-29).
 streamlit==1.66.0
 pyproj==3.8.0
 folium==0.20.0
