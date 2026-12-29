@@ -116,7 +116,8 @@ def test_walton_is_historical_and_never_automatic_official_coverage():
     assert source['requires_opt_in'] and source['publisher_verified'] is False
     seen=[]
     locate({'lon':-83.7,'lat':33.8},5280,query=lambda s,*a:seen.append(s['id']) or {'error':None,'candidates':[]})
-    assert 'walton_historical' not in seen and 'franklin_carnesville' in seen
+    assert 'walton_historical' not in seen and 'gwinnett' in seen
+    assert 'franklin_carnesville' not in seen
 
 @pytest.mark.parametrize('fips', ['13195', '13221'])
 def test_unverified_eastern_counties_do_not_claim_coverage(fips):
