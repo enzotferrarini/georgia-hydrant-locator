@@ -261,7 +261,7 @@ def _locate(match, radius_ft=26400, sources=None, query=query_source):
             'status': 'partial' if partial else ('found' if candidates else 'no_mapped_result'),
             'nearest': candidates[0] if candidates else None, 'candidates': candidates[:250], 'candidate_count': len(candidates), 'display_limit': 250,
             'sources': [{k: v for k, v in r.items() if k != 'candidates'} for r in reports],
-            'disclaimer': DISCLAIMER, 'scope': 'Nearest among selected public GIS sources within the selected radius; not all actual hydrants. Optional historical sources are identified separately.'}
+            'disclaimer': DISCLAIMER, 'scope': 'Nearest among selected public GIS sources within the selected radius; not all actual hydrants. Historical sources are identified separately.'}
 
 
 def deduplicate(candidates):

@@ -65,7 +65,7 @@ def test_carnesville_excludes_hydrant_valves():
     assert not locator.accepted_status(source,{'Type':'Hydrant Valve'})
 
 
-def test_optional_toggle_clears_previous_results_and_changes_selected_sources(monkeypatch):
+def test_app_always_includes_historical_walton(monkeypatch):
     match=json.loads((locator.DATA/'example_result.json').read_text())['address']
     match.update(county_fips='13297',county='Walton County')
     monkeypatch.setattr(locator,'geocode',lambda _:[match])
@@ -76,15 +76,14 @@ def test_optional_toggle_clears_previous_results_and_changes_selected_sources(mo
         return {'address':m,'radius_ft':r,'complete':True,'nearest':None,'candidates':[],'sources':[]}
     monkeypatch.setattr(locator,'locate',locate)
     app=AppTest.from_file(str(locator.DATA.parent/'app.py')).run(timeout=30)
-    assert not app.toggle(key='include_historical_walton').value
+    assert app.toggle[0].value and app.toggle[0].disabled
     app.text_input(key='address_input').set_value('100 SYNTHETIC TEST RD, TESTVILLE, GA, 00000')
     next(b for b in app.button if b.label=='Locate address').click().run(timeout=30)
-    assert any('optional June 2022' in w.value for w in app.warning)
+    assert any('June 2022 map' in w.value for w in app.warning)
     next(b for b in app.button if b.label=='Search near this address').click().run(timeout=30)
-    assert calls==[None] and 'result' in app.session_state
-    app.toggle(key='include_historical_walton').set_value(True).run(timeout=30)
+    assert len(calls)==1 and 'result' in app.session_state
+    assert {s['id'] for s in calls[0]} == {s['id'] for s in locator.load_sources() if not s.get('requires_opt_in')} | {'walton_historical'}
+    next(b for b in app.button if b.label=='Clear this session').click().run(timeout=30)
+    assert app.toggle[0].value and app.toggle[0].disabled
     assert 'result' not in app.session_state
-    app.session_state['last_request_hydrants']=-100
-    next(b for b in app.button if b.label=='Search near this address').click().run(timeout=30)
-    assert any(s['id']=='walton_historical' for s in calls[-1])
     assert not app.exception

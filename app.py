@@ -37,15 +37,9 @@ def reset_search():
         st.session_state.pop(key, None)
 
 
-def clear_results():
-    for key in ('result','pending_point','last_map_click'):
-        st.session_state.pop(key,None)
-
-
 def search_hydrants(match, radius_ft):
-    if st.session_state.get('include_historical_walton',False):
-        return locate(match,radius_ft,sources=sources)
-    return locate(match,radius_ft)
+    selected = [s for s in sources if not s.get('requires_opt_in') or s['id'] == 'walton_historical']
+    return locate(match, radius_ft, selected)
 
 
 with st.sidebar:
@@ -54,8 +48,8 @@ with st.sidebar:
     st.metric('Counties with an integrated source', f'{len(supported)} / {len(coverage)}')
     st.write(' · '.join('Cobb (Smyrna only)' if c['fips']=='13067' else c['county'].removesuffix(' County') for c in supported))
     st.caption('Partial published inventories. A successful search cannot establish the nearest actual hydrant.')
-    st.toggle('Include Walton’s June 2022 map',value=False,key='include_historical_walton',on_change=clear_results)
-    st.caption('Optional historical Walton coverage: publisher unverified, locations and operation may have changed. This saved map is separate from the verified government sources above.')
+    st.toggle('Include Walton’s June 2022 map', value=True, disabled=True)
+    st.caption('Every search includes this historical map. Its publisher is unverified, and hydrant locations or operating status may have changed. Walton is separate from the verified sources above.')
     st.caption('Addresses go to Census and, for Barrow matches, county GIS. Search coordinates go to GIS providers. OpenStreetMap receives map-tile requests. Inputs stay in this session; downloads contain your address and coordinates.')
     if st.button('Clear this session'):
         reset_search()
@@ -108,7 +102,7 @@ with search_tab:
             st.caption(f"County point is {match['geocoder_offset_ft']:,.0f} ft from the Census street position. This is a difference between sources, not a measured error bound.")
         entry = next((c for c in coverage if c['fips']==match['county_fips']),None)
         if entry and entry['status']=='supported_historical':
-            st.warning('Walton has an optional June 2022 historical map only; its publisher is unverified. Enable it in the sidebar to include those older points. Current countywide coverage is not established.')
+            st.warning('Walton’s only local source is the June 2022 map. It is included automatically. Its publisher is unverified, and current countywide coverage is unknown.')
         elif not entry or entry['status'] != 'supported_partial':
             st.warning('No local source is integrated for this county. Only nearby records from configured layers can be found.')
             if entry and entry['status'] == 'researched_unverified':
@@ -237,7 +231,7 @@ with search_tab:
 
 with coverage_tab:
     st.subheader('All 159 Georgia counties')
-    st.write('Supported — partial: some verified layers are integrated. Supported — historical: an optional dated map with an unverified publisher, disabled by default. Researched — unverified: a candidate was not accepted. Not researched: no source integrated yet. None of these labels establishes absence of hydrants.')
+    st.write('Supported — partial: some verified layers are integrated. Supported — historical: a dated map with an unverified publisher, included in every search. Researched — unverified: a candidate was not accepted. Not researched: no source integrated yet. None of these labels establishes absence of hydrants.')
     needle=st.text_input('Filter counties')
     st.dataframe([c for c in coverage if needle.lower() in c['county'].lower()],hide_index=True,width='stretch')
     st.download_button('Download coverage register',json.dumps(coverage,indent=2),'georgia-159-county-coverage.json','application/json')
@@ -247,5 +241,5 @@ with about_tab:
         label = 'Publisher review — unverified' if source.get('publisher_verified') is False else 'Government evidence'
         st.markdown(f"[{label}]({source['evidence_url']}) · {'Reviewed' if source.get('publisher_verified') is False else 'Verified'} {source['verified_at']}")
         st.caption(source['notes'])
-    st.write('Distances use WGS84 ellipsoidal geometry, converted at 0.3048 metres per foot. Every selected source is searched across county boundaries. All candidate IDs and feature batches must agree. The optional Walton map is disabled by default and always labeled historical and publisher-unverified. No municipal completeness, field survey accuracy, operational status or underwriting approval is implied.')
+    st.write('Distances use WGS84 ellipsoidal geometry, converted at 0.3048 metres per foot. Every selected source is searched across county boundaries. All candidate IDs and feature batches must agree. Every search includes the historical Walton map. Its publisher is unverified. No municipal completeness, field survey accuracy, operational status or underwriting approval is implied.')
     st.write('Inputs are session-only, with no disk storage or cross-user address cache. Providers and the hosting platform may retain request/security logs. Download only if you want a local copy of the address and coordinates. Public repositories contain synthetic test fixtures, never submitted searches.')

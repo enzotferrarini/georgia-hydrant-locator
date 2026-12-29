@@ -1172,7 +1172,7 @@
     "fips": "13297",
     "status": "supported_historical",
     "source_ids": "walton_historical",
-    "scope": "Optional June 2022 map points, disabled by default. Publisher unverified; partial WCFR-jurisdiction coverage claimed by map, not certified countywide data.",
+    "scope": "The app always includes the June 2022 map. Its publisher is unverified. The map claims partial coverage of the Walton County Fire Rescue service area. Countywide coverage is unconfirmed.",
     "last_verified": "2026-10-23T20:20:50.846707+00:00"
   },
   {
